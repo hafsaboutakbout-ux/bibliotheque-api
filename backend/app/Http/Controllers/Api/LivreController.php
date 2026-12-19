@@ -42,12 +42,59 @@ class LivreController extends Controller
         return response()->json($livre, 201);
     }
 
-    public function update(Request $request, string $id)
+    // PUT /api/livres/{id} : modification complète
+    public function update(Request $request, string $id): JsonResponse
     {
-        //
+        $livre = Livre::find($id);
+
+        if (!$livre) {
+            return response()->json(['message' => 'Livre introuvable'], 404);
+        }
+
+        $donnees = $request->validate([
+            'titre'    => 'required|string|max:255',
+            'auteur'   => 'required|string|max:150',
+            'prix'     => 'required|numeric|min:0',
+            'quantite' => 'required|integer|min:0',
+        ]);
+
+        $livre->update($donnees);
+
+        return response()->json($livre, 200);
     }
-  public function destroy(string $id)
+
+    // PATCH /api/livres/{id} : modification partielle
+    public function patch(Request $request, string $id): JsonResponse
     {
-        //
+        $livre = Livre::find($id);
+
+        if (!$livre) {
+            return response()->json(['message' => 'Livre introuvable'], 404);
+        }
+
+        $donnees = $request->validate([
+            'titre'    => 'sometimes|required|string|max:255',
+            'auteur'   => 'sometimes|required|string|max:150',
+            'prix'     => 'sometimes|required|numeric|min:0',
+            'quantite' => 'sometimes|required|integer|min:0',
+        ]);
+
+        $livre->update($donnees);
+
+        return response()->json($livre, 200);
+    }
+
+    // DELETE /api/livres/{id} : suppression
+    public function destroy(string $id): JsonResponse
+    {
+        $livre = Livre::find($id);
+
+        if (!$livre) {
+            return response()->json(['message' => 'Livre introuvable'], 404);
+        }
+
+        $livre->delete();
+
+        return response()->json(['message' => 'Livre supprimé'], 200);
     }
 }
